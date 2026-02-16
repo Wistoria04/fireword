@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>💌 A Big Love For You 💌</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, user-scalable=no"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <link
+      rel="shortcut icon"
+      type="image/png"
+      href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/firework-burst-icon-v2.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/firework-burst-icon-v2.png"
+    />
+    <link
+      rel="apple-touch-icon-precomposed"
+      href="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/firework-burst-icon-v2.png"
+    />
+    <meta name="msapplication-TileColor" content="#000000" />
+    <meta
+      name="msapplication-TileImage"
+      content="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/firework-burst-icon-v2.png"
+    />
+    <link
+      href="https://fonts.googleapis.com/css?family=Russo+One"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css"
+    />
+    <link rel="stylesheet" href="./style.css" />
+
+    <style>
+      /* ===== LETTER PAGE SPECIFIC STYLES ===== */
+
+      /* Container for centered content */
+      .letter-page-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+      }
+
+      /* ===== ENVELOPE STYLES ===== */
+      .envelope-wrapper {
+        position: relative;
+        cursor: pointer;
+        animation: float 3s ease-in-out infinite;
+        transition: transform 0.3s ease;
+      }
+
+      .envelope-wrapper.opened {
+        cursor: default;
+        animation: none;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .envelope-wrapper::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 120%;
+        height: 120%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(
+          circle,
+          rgba(255, 107, 157, 0.3) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+        z-index: -1;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+      }
+
+      .envelope {
+        position: relative;
+        width: 500px;
+        height: 333px;
+        transition: transform 0.3s ease;
+      }
+
+      .envelope:hover {
+        transform: scale(1.05);
+      }
+
+      .envelope-body {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);
+        border: 3px solid #ff6b9d;
+        border-radius: 5px;
+        box-shadow:
+          0 10px 30px rgba(255, 107, 157, 0.3),
+          inset 0 -2px 10px rgba(255, 107, 157, 0.1);
+      }
+
+      .envelope-flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background: linear-gradient(135deg, #ffd6e8 0%, #ffc4dd 100%);
+        border-left: 3px solid #ff6b9d;
+        border-right: 3px solid #ff6b9d;
+        border-top: 3px solid #ff6b9d;
+        transform-origin: top center;
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+        transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 3;
+        box-shadow: 0 2px 10px rgba(255, 107, 157, 0.2);
+      }
+
+      .envelope-flap::after {
+        content: "💖";
+        position: absolute;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 30px;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      }
+
+      .envelope.opened .envelope-flap {
+        transform: rotateX(180deg);
+      }
+
+      /* ===== LETTER CONTENT STYLES ===== */
+      .letter-content-wrapper {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) translateY(100vh);
+        opacity: 0;
+        transition:
+          opacity 1s ease 0.8s,
+          transform 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.8s;
+        pointer-events: none;
+        z-index: 200;
+      }
+
+      .letter-content-wrapper.visible {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateY(0);
+        pointer-events: auto;
+      }
+
+      .letter-content {
+        max-width: 900px;
+        width: 85vw;
+        max-height: 80vh;
+        background: linear-gradient(135deg, #fff9fc 0%, #ffffff 100%);
+        border-radius: 15px;
+        padding: 50px 70px;
+        box-shadow:
+          0 15px 50px rgba(0, 0, 0, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        position: relative;
+        overflow-y: auto;
+        aspect-ratio: 16 / 10;
+      }
+
+      .letter-content::before,
+      .letter-content::after {
+        content: "💕";
+        position: absolute;
+        font-size: 28px;
+        opacity: 0.3;
+      }
+
+      .letter-content::before {
+        top: 20px;
+        left: 20px;
+      }
+
+      .letter-content::after {
+        bottom: 20px;
+        right: 20px;
+      }
+
+      .letter-content h2 {
+        color: #ff1744;
+        font-size: 2.8em;
+        margin-bottom: 30px;
+        text-align: center;
+        text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+        font-weight: normal;
+        font-family: "Georgia", "Times New Roman", serif;
+      }
+
+      .letter-content p {
+        color: #5a3a4a;
+        font-size: 1.25em;
+        line-height: 1.8;
+        margin-bottom: 18px;
+        text-align: justify;
+        font-family: "Georgia", "Times New Roman", serif;
+      }
+
+      .letter-content .signature {
+        text-align: right;
+        font-style: italic;
+        color: #ff6b9d;
+        margin-top: 35px;
+        font-size: 1.4em;
+      }
+
+      /* ===== LUCKY MONEY BUTTON ===== */
+      .lucky-money-btn {
+        display: block;
+        margin: 40px auto 0;
+        padding: 18px 45px;
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(
+          135deg,
+          #ff6b9d 0%,
+          #c94b7d 50%,
+          #ff6b9d 100%
+        );
+        background-size: 200% 200%;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow:
+          0 8px 25px rgba(255, 107, 157, 0.4),
+          0 0 40px rgba(255, 107, 157, 0.3),
+          inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-family: "Russo One", arial, sans-serif;
+      }
+
+      .lucky-money-btn::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+          45deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transform: rotate(45deg);
+        animation: shimmer 3s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%) translateY(-100%) rotate(45deg);
+        }
+        100% {
+          transform: translateX(100%) translateY(100%) rotate(45deg);
+        }
+      }
+
+      .lucky-money-btn:hover {
+        transform: scale(1.08) translateY(-3px);
+        background-position: 100% 50%;
+        box-shadow:
+          0 12px 35px rgba(255, 107, 157, 0.6),
+          0 0 60px rgba(255, 107, 157, 0.5),
+          inset 0 -2px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .lucky-money-btn:active {
+        transform: scale(1.02) translateY(-1px);
+      }
+
+      /* ===== RED ENVELOPE OVERLAY ===== */
+      .red-envelope-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .red-envelope-overlay.active {
+        display: flex;
+        opacity: 1;
+      }
+
+      .red-envelope {
+        position: relative;
+        width: 400px;
+        height: 266px;
+        background: linear-gradient(135deg, #e60012 0%, #c90010 100%);
+        border-radius: 10px;
+        box-shadow: 0 20px 60px rgba(230, 0, 18, 0.5);
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        animation: envelopeFloat 3s ease-in-out infinite;
+      }
+
+      @keyframes envelopeFloat {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-15px) scale(1.02);
+        }
+      }
+
+      .red-envelope:hover {
+        transform: scale(1.05);
+        animation: none;
+      }
+
+      .red-envelope-flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background: linear-gradient(135deg, #ff1a1a 0%, #d90011 100%);
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+        transform-origin: top center;
+        transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 2;
+      }
+
+      .red-envelope.opened .red-envelope-flap {
+        transform: rotateX(180deg);
+      }
+
+      .red-envelope-decoration {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 80px;
+        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        z-index: 1;
+      }
+
+      /* ===== MESSAGE SCREEN ===== */
+      .message-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1001;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .message-screen.active {
+        display: flex;
+        opacity: 1;
+      }
+
+      .message-content {
+        background: linear-gradient(135deg, #fff9fc 0%, #ffffff 100%);
+        padding: 60px 80px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        max-width: 600px;
+        animation: messageSlideIn 0.5s ease-out;
+      }
+
+      @keyframes messageSlideIn {
+        from {
+          transform: translateY(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .message-content p {
+        color: #5a3a4a;
+        font-size: 1.5em;
+        line-height: 1.8;
+        margin-bottom: 30px;
+        font-family: "Georgia", "Times New Roman", serif;
+      }
+
+      .continue-btn {
+        padding: 15px 40px;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(135deg, #ff6b9d 0%, #c94b7d 100%);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        transition: all 0.3s ease;
+        font-family: "Russo One", arial, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .continue-btn:hover {
+        transform: scale(1.08) translateY(-3px);
+        box-shadow: 0 12px 35px rgba(255, 107, 157, 0.6);
+      }
+
+      /* ===== RESULT SCREEN ===== */
+      .result-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #fff9fc 0%, #ffffff 100%);
+        padding: 60px 80px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        max-width: 600px;
+        opacity: 0;
+        z-index: 3;
+        transition: opacity 0.5s ease;
+        pointer-events: none;
+      }
+
+      .result-content.active {
+        opacity: 1;
+        pointer-events: auto;
+        animation: resultSlideIn 0.6s ease-out;
+      }
+
+      @keyframes resultSlideIn {
+        from {
+          transform: translate(-50%, -50%) scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+      }
+
+      .result-content h2 {
+        color: #ff1744;
+        font-size: 3em;
+        margin-bottom: 30px;
+        font-family: "Georgia", "Times New Roman", serif;
+        text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+      }
+
+      .result-content p {
+        color: #5a3a4a;
+        font-size: 1.8em;
+        line-height: 1.8;
+        font-family: "Georgia", "Times New Roman", serif;
+        font-weight: bold;
+      }
+
+      /* ===== CLICK INSTRUCTION ===== */
+      .click-instruction {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2em;
+        text-align: center;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        font-family: "Russo One", arial, sans-serif;
+        letter-spacing: 0.05em;
+        z-index: 150;
+        animation: fadeInOut 2s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes fadeInOut {
+        0%,
+        100% {
+          opacity: 0.6;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .click-instruction.hidden {
+        display: none;
+      }
+
+      /* ===== BACK BUTTON ===== */
+      .back-button {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        padding: 12px 28px;
+        font-size: 16px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(135deg, #ff6b9d 0%, #c94b7d 100%);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        transition: all 0.3s ease;
+        z-index: 300;
+        font-family: "Russo One", arial, sans-serif;
+        letter-spacing: 1px;
+      }
+
+      .back-button:hover {
+        transform: scale(1.08) translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 107, 157, 0.6);
+      }
+
+      /* ===== RESPONSIVE DESIGN ===== */
+      @media (max-width: 1024px) {
+        .envelope {
+          width: 400px;
+          height: 266px;
+        }
+
+        .letter-content {
+          width: 90vw;
+          max-width: 750px;
+          padding: 40px 50px;
+        }
+
+        .letter-content h2 {
+          font-size: 2.2em;
+          margin-bottom: 25px;
+        }
+
+        .letter-content p {
+          font-size: 1.15em;
+          margin-bottom: 16px;
+        }
+
+        .letter-content .signature {
+          font-size: 1.25em;
+          margin-top: 30px;
+        }
+
+        .red-envelope {
+          width: 350px;
+          height: 233px;
+        }
+
+        .red-envelope-decoration {
+          width: 160px;
+          height: 160px;
+          font-size: 65px;
+        }
+
+        .message-content {
+          padding: 50px 60px;
+          max-width: 500px;
+        }
+
+        .message-content p {
+          font-size: 1.3em;
+        }
+
+        .result-content {
+          padding: 50px 60px;
+          max-width: 500px;
+        }
+
+        .result-content h2 {
+          font-size: 2.5em;
+        }
+
+        .result-content p {
+          font-size: 1.5em;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .envelope {
+          width: 350px;
+          height: 233px;
+        }
+
+        .letter-content {
+          width: 90vw;
+          padding: 35px 40px;
+          border-radius: 12px;
+        }
+
+        .letter-content h2 {
+          font-size: 2em;
+          margin-bottom: 20px;
+        }
+
+        .letter-content p {
+          font-size: 1.05em;
+          margin-bottom: 15px;
+        }
+
+        .letter-content .signature {
+          font-size: 1.2em;
+          margin-top: 25px;
+        }
+
+        .click-instruction {
+          font-size: 1em;
+          bottom: 20px;
+        }
+
+        .red-envelope {
+          width: 300px;
+          height: 200px;
+        }
+
+        .red-envelope-decoration {
+          width: 140px;
+          height: 140px;
+          font-size: 55px;
+        }
+
+        .message-content {
+          padding: 40px 45px;
+          max-width: 90vw;
+        }
+
+        .message-content p {
+          font-size: 1.2em;
+        }
+
+        .result-content {
+          padding: 40px 45px;
+          max-width: 90vw;
+        }
+
+        .result-content h2 {
+          font-size: 2em;
+        }
+
+        .result-content p {
+          font-size: 1.3em;
+        }
+
+        .lucky-money-btn {
+          padding: 15px 35px;
+          font-size: 16px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .envelope {
+          width: 280px;
+          height: 186px;
+        }
+
+        .letter-content {
+          width: 92vw;
+          padding: 25px 30px;
+          border-radius: 10px;
+          aspect-ratio: auto;
+          max-height: 75vh;
+        }
+
+        .letter-content h2 {
+          font-size: 1.6em;
+          margin-bottom: 18px;
+        }
+
+        .letter-content p {
+          font-size: 0.95em;
+          line-height: 1.7;
+          margin-bottom: 12px;
+        }
+
+        .letter-content .signature {
+          font-size: 1.1em;
+          margin-top: 20px;
+        }
+
+        .letter-content::before,
+        .letter-content::after {
+          font-size: 20px;
+        }
+
+        .letter-content::before {
+          top: 12px;
+          left: 12px;
+        }
+
+        .letter-content::after {
+          bottom: 12px;
+          right: 12px;
+        }
+
+        .back-button {
+          top: 15px;
+          left: 15px;
+          padding: 10px 20px;
+          font-size: 14px;
+        }
+
+        .click-instruction {
+          font-size: 0.9em;
+          bottom: 15px;
+        }
+
+        .red-envelope {
+          width: 260px;
+          height: 173px;
+        }
+
+        .red-envelope-decoration {
+          width: 120px;
+          height: 120px;
+          font-size: 45px;
+        }
+
+        .message-content {
+          padding: 30px 35px;
+          max-width: 85vw;
+        }
+
+        .message-content p {
+          font-size: 1.1em;
+        }
+
+        .continue-btn {
+          padding: 12px 30px;
+          font-size: 16px;
+        }
+
+        .result-content {
+          padding: 30px 35px;
+          max-width: 85vw;
+        }
+
+        .result-content h2 {
+          font-size: 1.8em;
+          margin-bottom: 20px;
+        }
+
+        .result-content p {
+          font-size: 1.15em;
+        }
+
+        .lucky-money-btn {
+          padding: 12px 28px;
+          font-size: 15px;
+          margin-top: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SVG Spritesheet -->
+    <div style="height: 0; width: 0; position: absolute; visibility: hidden">
+      <svg xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-play" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+        </symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24">
+          <path
+            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+          />
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+          <path
+            d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"
+          />
+        </symbol>
+        <symbol id="icon-sound-on" viewBox="0 0 24 24">
+          <path
+            d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+          />
+        </symbol>
+        <symbol id="icon-sound-off" viewBox="0 0 24 24">
+          <path
+            d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"
+          />
+        </symbol>
+      </svg>
+    </div>
+
+    <!-- App Container with Fireworks -->
+    <div class="container">
+      <div class="loading-init">
+        <div class="loading-init__header">Loading</div>
+        <div class="loading-init__status">Be Uyen Cute</div>
+      </div>
+      <div class="stage-container remove">
+        <div class="canvas-container">
+          <canvas id="trails-canvas"></canvas>
+          <canvas id="main-canvas"></canvas>
+        </div>
+        <div class="controls hide">
+          <div class="btn pause-btn">
+            <svg fill="white" width="24" height="24">
+              <use href="#icon-pause" xlink:href="#icon-pause"></use>
+            </svg>
+          </div>
+          <div class="btn sound-btn">
+            <svg fill="white" width="24" height="24">
+              <use href="#icon-sound-off" xlink:href="#icon-sound-off"></use>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <button class="back-button" onclick="goBack()">← Back</button>
+
+    <!-- Click Instruction -->
+    <div class="click-instruction" id="clickInstruction">
+      ✨ Click the envelope to read the letter ✨
+    </div>
+
+    <!-- Letter Page Content -->
+    <div class="letter-page-container">
+      <div
+        class="envelope-wrapper"
+        id="envelopeWrapper"
+        onclick="openEnvelope()"
+      >
+        <div class="envelope" id="envelope">
+          <div class="envelope-body"></div>
+          <div class="envelope-flap"></div>
+        </div>
+      </div>
+
+      <div class="letter-content-wrapper" id="letterContentWrapper">
+        <div class="letter-content">
+          <h2>My Dearest Love 💖</h2>
+          <p>
+            Năm mới đến gòi anh chúc vợ có 1 năm mới thật vui vẻ hạnh phúc khi ở
+            bên mọi người trong gia đình nhé cũng mún đón tết bên vợ lắm nhưng
+            mò chửa có đượt anh hi vọng ngày đó sẽ sớm đến hehee .
+          </p>
+          <p>
+            Chúc vợ năm học ngoann học giỏi thi đạt được điểm cao vào được
+            trường mình mong muốn và sẽ không hối hận với quyết định của chính
+            mình nhé anh sẽ luôn ở bên và cổ vũ vợ iuu sẽ luôn đồng hành cùng vợ
+            dù có như nào đi nữa .
+          </p>
+          <p>
+            Iuu vợ nhất lunn đó ạ anh mong mình sẽ còn mãi bên nhau luôn vui vẻ
+            hạnh phúc như này đến cúi đời lunn hehee . Anh sẽ luôn yêu vợ và làm
+            mọi thứ để vợ luôn vuii vẻ hạnh phúc ^^. Mãi yêu 1 mìnhh vợ chỉ cầnn
+            có vợ hoii là anh zuii gòii ạ.
+          </p>
+          <p class="signature">
+            Mãi yêu vợ <br />
+            Với tấtt cả tìnhh yêuu anh dành cho vợ nhé 💕 <br />
+            Bùi Huy Hoàng trân trọng gửi đến vợ iu của anh 💖
+          </p>
+          <button class="lucky-money-btn" onclick="openLuckyMoney()">
+            Mở lixi đâyy nè vợ 🧧
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Red Envelope Overlay -->
+    <div class="red-envelope-overlay" id="redEnvelopeOverlay">
+      <div class="red-envelope" id="redEnvelope" onclick="showMessage()">
+        <div class="red-envelope-flap"></div>
+        <div class="red-envelope-decoration">🧧</div>
+      </div>
+      <div class="result-content" id="resultContent">
+        <h2>🎉 Congratulations! 🎉</h2>
+        <p id="resultText"></p>
+      </div>
+    </div>
+
+    <!-- Message Screen -->
+    <div class="message-screen" id="messageScreen">
+      <div class="message-content">
+        <p>
+          Chúc mừng năm mới vợ iuu nhé ! Mở lì xì để nhận quà nha vợ iuu ! 💝
+        </p>
+        <button class="continue-btn" onclick="continueToOpen()">
+          Mở lì xì nè vợ tuy nãy vợ mở gòii nhưngg mò vợ cứ mở nứaa đii nhé
+          hihii anh củng làmm xong bước nì gòi!
+        </button>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/fscreen%401.0.1.js"></script>
+    <script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/Stage%400.1.4.js"></script>
+    <script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/MyMath.js"></script>
+    <script src="./script.js"></script>
+
+    <script>
+      /* ===== ENVELOPE INTERACTION ===== */
+
+      let isOpened = false;
+
+      function openEnvelope() {
+        if (isOpened) return;
+
+        isOpened = true;
+        const envelope = document.getElementById("envelope");
+        const envelopeWrapper = document.getElementById("envelopeWrapper");
+        const letterWrapper = document.getElementById("letterContentWrapper");
+        const instruction = document.getElementById("clickInstruction");
+
+        envelope.classList.add("opened");
+        envelopeWrapper.classList.add("opened");
+
+        setTimeout(() => {
+          letterWrapper.classList.add("visible");
+          instruction.classList.add("hidden");
+        }, 800);
+      }
+
+      function goBack() {
+        window.location.href = "index.html";
+      }
+
+      document
+        .getElementById("envelopeWrapper")
+        .addEventListener("click", function (e) {
+          if (isOpened) {
+            e.stopPropagation();
+          }
+        });
+
+      /* ===== LUCKY MONEY INTERACTION ===== */
+
+      const luckyMoneyOptions = [
+        "Anh sẽ đáp ứng mong muốn của vợ nè",
+        "Hong có xiềnn âuu vợ mở lại nhé^^",
+        "lì xì 500.000. Củng mún lắmm nhưng mò nãy chỉ lixi vợ đượt 300 :(())",
+        "chúc vợ năm mới vuii vẻ nhóe hehee ",
+        "Để nào anh mua con gấu bông to hưn cho vợ ôm nhé 🥰",
+      ];
+
+      let redEnvelopeOpened = false;
+      let messageShown = false;
+
+      function openLuckyMoney() {
+        const overlay = document.getElementById("redEnvelopeOverlay");
+        overlay.classList.add("active");
+      }
+
+      function showMessage() {
+        if (messageShown) return;
+
+        messageShown = true;
+        const messageScreen = document.getElementById("messageScreen");
+        messageScreen.classList.add("active");
+      }
+
+      function continueToOpen() {
+        if (redEnvelopeOpened) return;
+
+        redEnvelopeOpened = true;
+        const messageScreen = document.getElementById("messageScreen");
+        const redEnvelope = document.getElementById("redEnvelope");
+        const resultContent = document.getElementById("resultContent");
+        const resultText = document.getElementById("resultText");
+
+        messageScreen.classList.remove("active");
+
+        setTimeout(() => {
+          redEnvelope.classList.add("opened");
+
+          setTimeout(() => {
+            const randomIndex = Math.floor(
+              Math.random() * luckyMoneyOptions.length,
+            );
+            const selectedOption = luckyMoneyOptions[randomIndex];
+
+            resultText.textContent = selectedOption;
+            resultContent.classList.add("active");
+          }, 800);
+        }, 300);
+      }
+    </script>
+  </body>
+</html>
